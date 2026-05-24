@@ -1,12 +1,25 @@
 import bcrypt from "bcrypt";
 
-async function hashPassword(string) {
-  const hashedPassword = await bcrypt.hash(string, 12);
-  return hashedPassword;
-};
+async function hashPassword(plainText) {
+  const saltRounds = 12; // ยิ่งเลขสูง ยิ่งช้า ยิ่งปลอดภัย
+  const hashed = await bcrypt.hash(plainText, saltRounds);
+  return hashed;
+}
 
-// console.log( await hashPassword("password123") );
-// Output: $2b$12$9j2wBlr1LBKvIb2/obSEAeAaDFoncCMMY5CNT4AsJqmVuBpRijFLC
+async function comparePassword(plainText, hashed) {
+  const isMatch = await bcrypt.compare(plainText, hashed);
+  return isMatch;
+}
 
-// Check a password:
-// console.log( await bcrypt.compare("password123", "$2b$12$9j2wBlr1LBKvIb2/obSEAeAaDFoncCMMY5CNT4AsJqmVuBpRijFLC") );
+// --- Demo ---
+const password = "mySecret123";
+const hashed = await hashPassword(password);
+
+console.log("Original :", password);
+console.log("Hashed   :", hashed);
+
+const correct = await comparePassword("mySecret123", hashed);
+const wrong   = await comparePassword("wrongPass",   hashed);
+
+console.log("ใส่รหัสถูก :", correct); // true
+console.log("ใส่รหัสผิด :", wrong);   // false
